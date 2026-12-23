@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidNote(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subject is string &&
+             data.subject.size() <= 80 &&
+             data.noteType is string &&
+             data.noteType.size() >= 1 && data.noteType.size() <= 40 &&
+             data.markdownContent is string &&
+             data.markdownContent.size() >= 1 && data.markdownContent.size() <= 500000 &&
+             data.sourceSummary is string &&
+             data.sourceSummary.size() <= 500 &&
+             data.pageCount is int &&
+             data.pageCount >= 0 && data.pageCount <= 500 &&
+             data.tokenEstimate is int &&
+             data.tokenEstimate >= 0 && data.tokenEstimate <= 500000 &&
+             isValidStringList(data.tags, 10) &&
+             isValidStringList(data.activeChips, 10) &&
+             data.favorite is bool;
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'subject', 'noteType',
+                         'markdownContent', 'sourceSummary', 'pageCount',
+                         'tokenEstimate', 'tags', 'activeChips', 'favorite',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'subject', 'noteType',
+                         'markdownContent', 'sourceSummary', 'pageCount',
+                         'tokenEstimate', 'tags', 'activeChips', 'favorite',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidNote(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       isValidNote(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subject', 'noteType', 'markdownContent',
+                           'tags', 'activeChips', 'tokenEstimate', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'favorite', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+
+    match /catalog/{docId} {
+      allow get: if docId == 'ai_engines';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

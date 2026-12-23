@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-papyrion-a22733c2-3386-448c-9ba1-eaef928f5dde</string>
+    <string name="recaptcha_site_key" translatable="false">6LdcIEkuAAAAAPuPcuij2TLMkMnWe4stpk_b8FV5</string>
+</resources>

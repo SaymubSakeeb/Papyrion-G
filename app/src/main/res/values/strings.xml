@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Papyrion</string>
+    <string name="support_url">https://www.supportkori.com/saymunsakeeb</string>
+    <string name="settings_support_section_title">Support</string>
+    <string name="settings_buy_me_a_coffee_title">Buy Me a Coffee</string>
+    <string name="settings_buy_me_a_coffee_subtitle">Built solo—if it saved you time or tokens, fuel the next update!</string>
+    <string name="settings_buy_me_a_coffee_error">Could not open the support link.</string>
+</resources>

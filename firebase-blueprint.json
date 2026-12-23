@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "ConvertedNote": {
+      "title": "ConvertedNote",
+      "description": "A precision academic Markdown note converted from pages, handwriting, PDFs, or diagrams.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title extracted or edited by user (1-160 chars)"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Academic subject or course code (0-80 chars)"
+        },
+        "noteType": {
+          "type": "string",
+          "description": "Note category such as lecture, derivation, circuit, lab, or summary"
+        },
+        "markdownContent": {
+          "type": "string",
+          "description": "Converted Markdown output with LaTeX and Visual Spec blocks"
+        },
+        "sourceSummary": {
+          "type": "string",
+          "description": "Short summary of source inputs (e.g. 2 page images, 1 PDF page)"
+        },
+        "pageCount": {
+          "type": "integer",
+          "description": "Number of input pages or images converted"
+        },
+        "tokenEstimate": {
+          "type": "integer",
+          "description": "Estimated token count of the generated Markdown"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 10 topic tags"
+        },
+        "activeChips": {
+          "type": "array",
+          "description": "Conversion chip modifiers active when generated"
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the user starred this note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "noteType",
+        "markdownContent",
+        "sourceSummary",
+        "pageCount",
+        "tokenEstimate",
+        "tags",
+        "activeChips",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/ConvertedNote"
+      },
+      "description": "User-owned converted academic Markdown notes"
+    }
+  }
+}
